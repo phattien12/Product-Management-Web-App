@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Danh sách sản phẩm</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!-- For toast notifications -->
+</head>
+<body>
+
+<div class="container my-3">
+    <h4 class="text-primary">Danh sách sản phẩm</h4>
+    <a class="btn btn-success btn-sm my-2" href="/add">Thêm sản phẩm</a>
+    <p>Chọn một sản phẩm cụ thể để xem chi tiết</p>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Tên sản phẩm</th>
+            <th>Giá</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+            <% if (products.length > 0) { %>
+                <% products.forEach((product, index) => { %>
+                    <tr>
+                        <td><%= index + 1 %></td>
+                        <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>
+                        <td>$<%= product.price %></td>
+                        <td>
+                            <a href="/edit/<%= product.id %>">Chỉnh sửa</a> |
+                            <a href="#" class="delete" data-id="<%= product.id %>" data-name="<%= product.name %>">Xóa</a>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="4" class="text-center">Không có sản phẩm nào</td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Bootstrap Modal for Confirmation -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">Xác nhận xóa</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Bạn có chắc chắn muốn xóa <b id="productName">[tên sản phẩm]</b>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="confirmDelete" class="btn btn-danger">Xóa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        let productIdToDelete = '';
+        let productNameToDelete = '';
+
+        $('.delete').on('click', function(e) {
+            e.preventDefault();
+            productIdToDelete = $(this).data('id');
+            productNameToDelete = $(this).data('name');
+            $('#productName').text(productNameToDelete + '?'); // Set product name in the modal
+            $('#deleteModal').modal('show');
+        });
+
+        $('#confirmDelete').on('click', function() {
+            fetch(`/delete/${productIdToDelete}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Đã xóa',
+                    text: data.message
+                }).then(() => {
+                    location.reload(); // Reload page to reflect changes
+                });
+                $('#deleteModal').modal('hide');
+            })
+        });
+    });
+</script>
+
+</body>
+</html>
